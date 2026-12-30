@@ -19,7 +19,7 @@ public class StrangeClockItem extends Item {
     public InteractionResultHolder<ItemStack> use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
         if (player instanceof ServerPlayer serverPlayer) {
-            if (player.isShiftKeyDown() && level.dimension() == TimeTravel.MEDIEVAL) {
+            if (player.isShiftKeyDown() && Era.isPast(level.dimension())) {
                 TimeTravel.use(serverPlayer);
             } else {
                 HistoryData history = HistoryData.get(serverPlayer.server);

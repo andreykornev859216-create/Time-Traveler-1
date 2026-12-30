@@ -14,6 +14,16 @@ public class HistoryData extends SavedData {
     /** Был ли уже перестроен участок в настоящем. */
     public boolean presentBuilt = false;
 
+    /** Доисторическая эпоха. */
+    public boolean prehistoricBuilt = false;
+    public boolean seedPlanted = false;
+    public boolean treeBuilt = false;
+    public int treeX = 0;
+    public int treeZ = 0;
+
+    public boolean modernBuilt = false;
+    public boolean futureBuilt = false;
+
     public static HistoryData get(MinecraftServer server) {
         return server.overworld().getDataStorage().computeIfAbsent(
                 new SavedData.Factory<>(HistoryData::new, HistoryData::load, null),
@@ -26,6 +36,13 @@ public class HistoryData extends SavedData {
         data.fate = index >= 0 && index < Fate.values().length ? Fate.values()[index] : Fate.UNTOUCHED;
         data.pastBuilt = tag.getBoolean("pastBuilt");
         data.presentBuilt = tag.getBoolean("presentBuilt");
+        data.prehistoricBuilt = tag.getBoolean("prehistoricBuilt");
+        data.seedPlanted = tag.getBoolean("seedPlanted");
+        data.treeBuilt = tag.getBoolean("treeBuilt");
+        data.treeX = tag.getInt("treeX");
+        data.treeZ = tag.getInt("treeZ");
+        data.modernBuilt = tag.getBoolean("modernBuilt");
+        data.futureBuilt = tag.getBoolean("futureBuilt");
         return data;
     }
 
@@ -34,6 +51,13 @@ public class HistoryData extends SavedData {
         tag.putInt("fate", fate.ordinal());
         tag.putBoolean("pastBuilt", pastBuilt);
         tag.putBoolean("presentBuilt", presentBuilt);
+        tag.putBoolean("prehistoricBuilt", prehistoricBuilt);
+        tag.putBoolean("seedPlanted", seedPlanted);
+        tag.putBoolean("treeBuilt", treeBuilt);
+        tag.putInt("treeX", treeX);
+        tag.putInt("treeZ", treeZ);
+        tag.putBoolean("modernBuilt", modernBuilt);
+        tag.putBoolean("futureBuilt", futureBuilt);
         return tag;
     }
 }

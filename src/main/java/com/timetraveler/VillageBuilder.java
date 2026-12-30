@@ -46,6 +46,7 @@ public final class VillageBuilder {
             spawn(level, EntityType.VILLAGER, center.offset(i * 3, 0, 0));
             spawn(level, EntityType.VILLAGER, center.offset(0, 0, i * 3));
         }
+        castle(level, surface(level, CENTER_X + 40, CENTER_Z));
         // Обратная машина времени в точке прибытия
         BlockPos arrival = surface(level, ARRIVAL_X, ARRIVAL_Z);
         for (int x = -3; x <= 1; x++) {
@@ -66,6 +67,42 @@ public final class VillageBuilder {
             kingdom(level, center);
         } else {
             ruins(level, center);
+        }
+    }
+
+    /** Замок к востоку от деревни, внутри король и боевой рог. */
+    private static void castle(ServerLevel level, BlockPos center) {
+        flatten(level, center, 12);
+        for (int i = -10; i <= 10; i++) {
+            for (int y = 0; y < 7; y++) {
+                if (Math.abs(i) > 1 || y > 3) {
+                    set(level, center.offset(-10, y, i), Blocks.STONE_BRICKS);
+                }
+                set(level, center.offset(10, y, i), Blocks.STONE_BRICKS);
+                set(level, center.offset(i, y, -10), Blocks.STONE_BRICKS);
+                set(level, center.offset(i, y, 10), Blocks.STONE_BRICKS);
+            }
+            if (i % 2 == 0) { // зубцы
+                set(level, center.offset(-10, 7, i), Blocks.STONE_BRICKS);
+                set(level, center.offset(10, 7, i), Blocks.STONE_BRICKS);
+                set(level, center.offset(i, 7, -10), Blocks.STONE_BRICKS);
+                set(level, center.offset(i, 7, 10), Blocks.STONE_BRICKS);
+            }
+        }
+        for (int x = -10; x <= 10; x += 20) {
+            for (int z = -10; z <= 10; z += 20) {
+                for (int y = 0; y < 12; y++) {
+                    set(level, center.offset(x, y, z), Blocks.STONE_BRICKS);
+                }
+                set(level, center.offset(x, 12, z), Blocks.LANTERN);
+            }
+        }
+        set(level, center.offset(7, 0, 0), Blocks.GOLD_BLOCK); // трон
+        chest(level, center.offset(7, 0, 3), new ItemStack(TimeTraveler.WAR_HORN.get()));
+        var king = EntityType.VILLAGER.spawn(level, center.offset(5, 0, 0), MobSpawnType.EVENT);
+        if (king != null) {
+            king.setCustomName(net.minecraft.network.chat.Component.translatable("entity.timetraveler.king"));
+            king.setPersistenceRequired();
         }
     }
 

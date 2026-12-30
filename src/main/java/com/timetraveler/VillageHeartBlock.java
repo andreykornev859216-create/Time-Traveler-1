@@ -8,7 +8,9 @@ import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobSpawnType;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.state.BlockState;
@@ -26,7 +28,7 @@ public class VillageHeartBlock extends Block {
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos,
                                                Player player, BlockHitResult hit) {
-        if (level instanceof ServerLevel server && level.dimension() == TimeTravel.MEDIEVAL) {
+        if (level instanceof ServerLevel server && level.dimension() == Era.MEDIEVAL.dimension) {
             HistoryData history = HistoryData.get(server.getServer());
             switch (history.fate) {
                 case UNTOUCHED -> startRaid(server, pos, player, history);
@@ -66,11 +68,29 @@ public class VillageHeartBlock extends Block {
         history.fate = HistoryData.Fate.SAVED;
         history.setDirty();
         say(player, "message.timetraveler.saved");
+        reward(level, pos);
+    }
+
+    /** После победы приходят король с рыцарями и дарят меч. */
+    private void reward(ServerLevel level, BlockPos pos) {
+        var king = EntityType.VILLAGER.spawn(level, pos.offset(2, 0, 2), MobSpawnType.EVENT);
+        if (king != null) {
+            king.setCustomName(Component.translatable("entity.timetraveler.king"));
+            king.setPersistenceRequired();
+        }
+        for (int i = -1; i <= 1; i += 2) {
+            var knight = EntityType.IRON_GOLEM.spawn(level, pos.offset(i * 3, 0, 2), MobSpawnType.EVENT);
+            if (knight != null) {
+                knight.setCustomName(Component.translatable("entity.timetraveler.knight"));
+            }
+        }
+        level.addFreshEntity(new ItemEntity(level, pos.getX() + 0.5, pos.getY() + 1.5, pos.getZ() + 0.5,
+                new ItemStack(TimeTraveler.KNIGHT_SWORD.get())));
     }
 
     @Override
     public BlockState playerWillDestroy(Level level, BlockPos pos, BlockState state, Player player) {
-        if (level instanceof ServerLevel server && level.dimension() == TimeTravel.MEDIEVAL) {
+        if (level instanceof ServerLevel server && level.dimension() == Era.MEDIEVAL.dimension) {
             HistoryData history = HistoryData.get(server.getServer());
             if (history.fate != HistoryData.Fate.SAVED) {
                 history.fate = HistoryData.Fate.DESTROYED;
