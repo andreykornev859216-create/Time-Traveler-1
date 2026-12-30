@@ -1,0 +1,13 @@
+{
+  "variants": {
+    "stage=0": {
+      "model": "timetraveler:block/time_machine_0"
+    },
+    "stage=1": {
+      "model": "timetraveler:block/time_machine_1"
+    },
+    "stage=2": {
+      "model": "timetraveler:block/time_machine_2"
+    }
+  }
+}
